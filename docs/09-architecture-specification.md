@@ -110,3 +110,4 @@ flowchart TD
   - `actionlint.yml` — ワークフロー自身の静的解析。実体は `make actionlint`（actionlint 公式 Docker イメージ・shellcheck 同梱。ローカルと同じコマンド）（`.claude/rules/github-actions.md`）
   - `secret-scan.yml` — 鍵・`.env` などの秘匿ファイルが Git 管理下（または `.gitignore` 漏れの追跡候補）にないかを検査する。実体は `scripts/check-secret-files.sh`（`.claude/rules/static-analysis.md`「秘匿ファイルの混入検出」）
 - ワークフローが使うアクション（`uses:`）のバージョンは Dependabot が毎週月曜に確認し、更新を 1 本の PR にまとめて出す（`.github/dependabot.yml`）。`Makefile` で固定している検査ツールのイメージ（`ACTIONLINT_IMAGE`）は対象外のため手で上げる
+- npm パッケージ（`front/`）のマイナー・パッチ更新も、Dependabot が毎週月曜に 1 本の PR にまとめて出す。メジャー更新は自動 PR の対象外とし、issue を立てて扱う。メジャーでしか直らない脆弱性も PR は来ないため、Dependabot alerts で拾う
