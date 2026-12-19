@@ -1,11 +1,10 @@
-# GitHub Actions のバージョン更新を Dependabot に任せる（#106）。
+# GitHub Actions（#106）と npm（#130）のバージョン更新を Dependabot に任せる。
 # 手で一括置換すると、次の非推奨化（Node 20 → 24 のような）でまた手作業になる。
 #
-# 対象は workflows の `uses:` だけ。Makefile で固定している検査ツールのイメージ
+# GitHub Actions の対象は workflows の `uses:` だけ。Makefile で固定している検査ツールのイメージ
 # （ACTIONLINT_IMAGE）は Dependabot では更新されないため、手で上げる。
 #
-# npm パッケージの定期更新はここでは扱わない（PR が大量に来るため）。
-# 脆弱性は Dependabot alerts で通知される。
+# npm は PR が増えすぎないよう、マイナー・パッチを 1 本にまとめ、メジャーは対象外にする。
 version: 2
 updates:
   - package-ecosystem: github-actions
@@ -22,3 +21,25 @@ updates:
           - "*"
     commit-message:
       prefix: chore(ci)
+
+  - package-ecosystem: npm
+    directory: /front
+    schedule:
+      interval: weekly
+      day: monday
+      time: "09:00"
+      timezone: Asia/Tokyo
+    groups:
+      npm-minor-patch:
+        update-types:
+          - minor
+          - patch
+    # メジャーはグループに入らず 1 件ずつ PR になるため除外し、上げるときに issue を立てて扱う。
+    # ignore はセキュリティ更新にも効く。メジャーでしか直らない脆弱性は PR が来ないので、
+    # Dependabot alerts で拾う。
+    ignore:
+      - dependency-name: "*"
+        update-types:
+          - version-update:semver-major
+    commit-message:
+      prefix: chore(deps)
